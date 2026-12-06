@@ -7,7 +7,7 @@
 
   <br />
 
-  <a href="https://github.com/vuongvinhkhangaccphu-ai/PUFFERFISH-PDF/releases/latest/download/PufferFish-PDF-Setup.exe">
+  <a href="https://github.com/vuongvinhkhangaccphu-ai/PUFFERFISH-PDF/releases/latest/download/PufferFish PDF_1.0.0_x64-setup">
     <img src="https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81%20cho%20Windows%20(.exe)-10b981?style=for-the-badge&logo=windows&logoColor=white" alt="Tải PufferFish PDF cho Windows (.exe)" height="44" />
   </a>
 
