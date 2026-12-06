@@ -1,6 +1,22 @@
-# PufferFish PDF
+<div align="center">
+  <img src="frontend/public/pufferfish/logo-full.png" alt="PufferFish PDF" width="140" />
 
-Ứng dụng desktop xử lý, chỉnh sửa và chuyển đổi tài liệu PDF **100% offline** trên Windows — thiết kế giao diện **Studio Slate** hiện đại và tối ưu chuyên biệt cho tài liệu **Tiếng Việt**.
+  # PufferFish PDF
+
+  **Ứng dụng desktop xử lý, chỉnh sửa và chuyển đổi tài liệu PDF 100% offline trên Windows — giao diện Studio Slate, tối ưu chuyên biệt cho Tiếng Việt.**
+
+  <br />
+
+  <a href="https://github.com/vuongvinhkhangaccphu-ai/PUFFERFISH-PDF/releases/latest/download/PufferFish-PDF-Setup.exe">
+    <img src="https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81%20cho%20Windows%20(.exe)-10b981?style=for-the-badge&logo=windows&logoColor=white" alt="Tải PufferFish PDF cho Windows (.exe)" height="44" />
+  </a>
+
+  <br />
+  <sub>
+    Phiên bản mới nhất · Windows 10/11 (64-bit) · 100% Offline · Không cần cài Java ·
+    <a href="https://github.com/vuongvinhkhangaccphu-ai/PUFFERFISH-PDF/releases/latest">Xem tất cả bản phát hành</a>
+  </sub>
+</div>
 
 ---
 
