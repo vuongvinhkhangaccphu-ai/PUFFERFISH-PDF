@@ -1,0 +1,81 @@
+version: '3'
+
+output: prefixed
+
+dotenv: ['.task/.env.local', '.task/.env']
+
+vars:
+  FIND_FREE_PORT_PS: powershell -NoProfile -File scripts/find-free-port.ps1
+  FIND_FREE_PORT_SH: bash scripts/find-free-port.sh
+
+includes:
+  backend:
+    taskfile: .taskfiles/backend.yml
+    dir: .
+  frontend:
+    taskfile: .taskfiles/frontend.yml
+    dir: frontend
+  desktop:
+    taskfile: .taskfiles/desktop.yml
+    dir: frontend
+
+tasks:
+  default:
+    desc: "Hiển thị các lệnh thường dùng của PufferFish PDF"
+    silent: true
+    cmds:
+      - |
+        echo "PufferFish PDF — Danh sách lệnh nhanh (chạy 'task --list' để xem tất cả):"
+        echo ""
+        echo "  task install                    Cài đặt thư viện giao diện"
+        echo "  task desktop:dev                Chạy app desktop ở chế độ phát triển"
+        echo "  task desktop:build:dev:windows  Đóng gói bộ cài Windows (.exe NSIS)"
+        echo "  task frontend:check             Kiểm tra lint, typecheck & test giao diện"
+        echo "  task desktop:check              Kiểm tra Rust Clippy & test desktop"
+
+  install:
+    desc: "Cài đặt toàn bộ thư viện dự án"
+    cmds:
+      - task: frontend:install
+
+  dev:
+    desc: "Chạy backend và giao diện web đồng thời trên cổng trống"
+    vars:
+      PORTS:
+        sh: '{{if eq OS "windows"}}{{.FIND_FREE_PORT_PS}} 8080 5173{{else}}{{.FIND_FREE_PORT_SH}} 8080 5173{{end}}'
+      BACKEND_PORT: '{{index (splitList "\n" .PORTS) 0}}'
+      FRONTEND_PORT: '{{index (splitList "\n" .PORTS) 1}}'
+    deps:
+      - task: backend:dev
+        vars:
+          PORT: '{{.BACKEND_PORT}}'
+      - task: frontend:dev
+        vars:
+          PORT: '{{.FRONTEND_PORT}}'
+          BACKEND_URL: 'http://localhost:{{.BACKEND_PORT}}'
+          OPEN: "true"
+
+  build:
+    desc: "Biên dịch backend và giao diện"
+    cmds:
+      - task: backend:build
+      - task: frontend:build
+
+  test:
+    desc: "Chạy toàn bộ unit test (backend & frontend)"
+    cmds:
+      - task: backend:test
+      - task: frontend:test
+
+  check:
+    desc: "Chạy kiểm tra chất lượng tổng thể"
+    cmds:
+      - task: frontend:check
+      - task: desktop:check
+
+  clean:
+    desc: "Dọn toàn bộ sản phẩm build tạm"
+    cmds:
+      - task: backend:clean
+      - task: frontend:clean
+      - task: desktop:clean

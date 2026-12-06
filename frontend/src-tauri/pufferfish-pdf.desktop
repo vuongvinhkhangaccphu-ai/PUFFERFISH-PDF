@@ -1,0 +1,17 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PufferFish PDF
+Comment=Ứng dụng chỉnh sửa và xử lý tài liệu PDF 100% offline
+TryExec={{exec}}
+Exec={{exec}} %F
+Icon={{icon}}
+Terminal=false
+MimeType=application/pdf;
+Categories=Office;Graphics;Utility;
+Actions=open-file;
+StartupWMClass=PufferFish-PDF
+
+[Desktop Action open-file]
+Name=Mở tệp PDF
+Exec={{exec}} %F
