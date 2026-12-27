@@ -4402,6 +4402,18 @@ includeTableOfContentsDesc = "Thêm mục lục được tạo vào PDF kết qu
 optimizeForEbookPdf = "Tối ưu cho thiết bị đọc eBook"
 optimizeForEbookPdfDesc = "Tối ưu PDF cho việc đọc eBook (kích thước tệp nhỏ hơn, hiển thị tốt hơn trên thiết bị eInk)"
 
+[convert.wordOptions]
+layoutMode = "Chế độ giữ bố cục Word"
+layoutModeDesc = "Chọn cách tái tạo trang khi chuyển từ PDF sang DOCX để tránh nhảy dòng hoặc nhảy trang."
+modeExact = "Giữ nguyên bố cục — Chống nhảy trang (Khuyên dùng)"
+modeWordCom = "Microsoft Word Engine cục bộ (Windows)"
+modeFlow = "Chảy dòng tiêu chuẩn (Nhanh)"
+modeExactImage = "Khóa nguyên bản 100% (Ảnh từng trang)"
+hintExact = "Giữ đúng 1:1 kích thước trang, bảng biểu và công thức toán trên lớp nền; văn bản đặt đúng tọa độ gốc để chỉnh sửa mà không bị nhảy trang."
+hintWordCom = "Sử dụng trực tiếp Microsoft Word cài sẵn trên Windows (100% offline) để tái tạo đoạn văn tự chảy dòng mượt và giữ bố cục tốt nhất."
+hintFlow = "Chuyển đổi nhanh sang đoạn văn chuẩn dễ chỉnh sửa dài; phù hợp tài liệu ít bảng biểu hoặc công thức phức tạp."
+hintExactImage = "Khóa từng trang PDF thành ảnh 220 DPI khớp khít 100% trang Word — tuyệt đối không lệch 1 pixel (không chỉnh chữ trực tiếp)."
+
 [convert.epubOptions]
 detectChapters = "Phát hiện chương"
 detectChaptersDesc = "Phát hiện các tiêu đề giống chương và chèn ngắt trang EPUB"

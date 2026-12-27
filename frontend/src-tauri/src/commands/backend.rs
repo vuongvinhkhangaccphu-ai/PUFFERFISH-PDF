@@ -443,6 +443,8 @@ fn monitor_backend_output(
                         if let Some(port) = extract_port_from_running_log(output_str) {
                             let mut port_guard = BACKEND_PORT.lock().unwrap();
                             *port_guard = Some(port);
+                            drop(port_guard);
+                            crate::commands::mcp_bridge::write_runtime_bridge(Some(port));
                             add_log(format!("[engine] PDF engine ready on http://127.0.0.1:{}", port));
                         }
                     } else if output_str.contains("ERROR") || output_str.contains("FATAL") {
@@ -516,6 +518,7 @@ pub async fn start_backend(
 
     let java_executable = find_bundled_jre(&resource_dir).inspect_err(|_| reset_starting_flag())?;
     let jar_path = find_stirling_jar(&resource_dir).inspect_err(|_| reset_starting_flag())?;
+    crate::commands::mcp_bridge::set_resource_dir(&resource_dir);
 
     let normalized_java_path = normalize_path(&java_executable);
     let normalized_jar_path = normalize_path(&jar_path);
@@ -536,6 +539,7 @@ pub fn get_backend_port() -> Option<u16> {
 
 // Stop the backend on app exit: request a graceful Spring shutdown, then force.
 pub fn cleanup_backend() {
+    crate::commands::mcp_bridge::remove_runtime_bridge();
     let child = BACKEND_PROCESS.lock().unwrap().take();
     let Some(child) = child else { return };
     let pid = child.pid();

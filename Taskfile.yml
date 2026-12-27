@@ -30,6 +30,7 @@ tasks:
         echo "  task install                    Cài đặt thư viện giao diện"
         echo "  task desktop:dev                Chạy app desktop ở chế độ phát triển"
         echo "  task desktop:build:dev:windows  Đóng gói bộ cài Windows (.exe NSIS)"
+        echo "  task desktop:mcp:build          Biên dịch MCP Server (pufferfish-pdf-mcp)"
         echo "  task frontend:check             Kiểm tra lint, typecheck & test giao diện"
         echo "  task desktop:check              Kiểm tra Rust Clippy & test desktop"
 

@@ -41,7 +41,8 @@
 
 | Thành phần | Thư mục | Vai trò |
 | :--- | :--- | :--- |
-| **Desktop Shell (Rust / Tauri)** | `frontend/src-tauri/` | Tạo cửa sổ Windows native, đóng gói bộ cài `.exe` (NSIS), quản lý tiến trình PDF Engine cục bộ. |
+| **Desktop Shell (Rust / Tauri)** | `frontend/src-tauri/` | Tạo cửa sổ Windows native, đóng gói bộ cài `.exe` (NSIS), quản lý tiến trình PDF Engine cục bộ và bridge cho MCP. |
+| **MCP Server (Rust stdio)** | `frontend/src-tauri/mcp/` | Máy chủ MCP `pufferfish-pdf-mcp` cho phép AI Agent trực tiếp đọc, gộp, tách, nén, đóng dấu tiếng Việt, bảo mật, chuyển đổi PDF và mở live trên cửa sổ Desktop App. |
 | **Giao diện (React / TypeScript / Vite)** | `frontend/src/editor/desktop/` | Giao diện Studio Slate, trang chủ PufferFish Studio, `Ctrl+K`, Quy trình 1-Click, Preset Tiếng Việt, Split View & Lịch sử. |
 | **Bộ máy xử lý PDF (Java 25)** | `app/` | Động cơ xử lý PDF cục bộ (PDFBox, PDFium), được đóng gói kèm JRE 25 thu gọn (`jlink`) nên người dùng không cần cài Java. |
 
@@ -77,6 +78,37 @@ File cài đặt hoàn chỉnh (tự tạo shortcut Desktop, Start Menu và hỗ
 
 ```text
 frontend\src-tauri\target\release\bundle\nsis\PufferFish PDF_1.0.0_x64-setup.exe
+```
+
+---
+
+## Tích hợp MCP Server (`pufferfish-pdf-mcp`)
+
+PufferFish PDF đi kèm máy chủ **MCP (Model Context Protocol)** viết bằng Rust, chạy 100% offline:
+- Tự động nối vào ứng dụng **PufferFish PDF** đang mở qua `%APPDATA%\PufferFish-PDF\runtime-bridge.json` (xử lý tức thì và hỗ trợ mở live kết quả trên giao diện Desktop bằng `open_in_pufferfish_pdf`).
+- Nếu chưa mở Desktop App, MCP tự tìm JRE + `pufferfish-pdf-engine-*.jar` và khởi chạy động cơ PDF ở chế độ ẩn rồi tự dọn tiến trình khi thoát.
+- Hỗ trợ 19 tool thực chiến: `get_engine_status`, `inspect_pdf`, `extract_text`, `merge_pdfs`, `extract_or_rearrange_pages`, `split_pdf`, `remove_pages`, `rotate_pdf`, `compress_pdf`, `remove_blank_pages`, `add_watermark` (render PNG Unicode Tiếng Việt không lỗi dấu), `add_page_numbers`, `protect_pdf`, `unlock_pdf`, `update_metadata`, `convert_pdf_to_images`, `convert_images_to_pdf`, `convert_markdown_to_pdf`, `open_in_pufferfish_pdf`.
+
+### Biên dịch & Khai báo vào `mcp_config.json`
+
+```powershell
+# Biên dịch binary release (~4 MB)
+task desktop:mcp:build
+```
+
+Binary sau khi build nằm tại `frontend\src-tauri\mcp\target\release\pufferfish-pdf-mcp.exe`. Thêm vào cấu hình MCP (Antigravity / Claude Desktop / Cursor):
+
+```json
+{
+  "mcpServers": {
+    "pufferfish-pdf": {
+      "command": "D:\\PUFFER-PDF\\frontend\\src-tauri\\mcp\\target\\release\\pufferfish-pdf-mcp.exe",
+      "env": {
+        "PUFFERFISH_PDF_RESOURCE_DIR": "D:\\PUFFER-PDF\\frontend\\src-tauri"
+      }
+    }
+  }
+}
 ```
 
 ---

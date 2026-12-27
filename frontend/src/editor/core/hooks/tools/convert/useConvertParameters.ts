@@ -76,6 +76,9 @@ export interface ConvertParameters extends BaseParameters {
     targetDevice: string;
     outputFormat: string;
   };
+  wordOptions?: {
+    layoutMode: "exact" | "word_com" | "flow" | "exact_image";
+  };
   isSmartDetection: boolean;
   smartDetectionType: "mixed" | "images" | "web" | "none";
 }
@@ -140,6 +143,9 @@ export const defaultParameters: ConvertParameters = {
     detectChapters: true,
     targetDevice: "TABLET_PHONE_IMAGES",
     outputFormat: "EPUB",
+  },
+  wordOptions: {
+    layoutMode: "exact",
   },
   isSmartDetection: false,
   smartDetectionType: "none",

@@ -994,6 +994,10 @@ export interface PdfToWordRequest {
    * The output Word document format
    */
   outputFormat: "docx" | "odt";
+  /**
+   * Layout preservation mode for DOCX output
+   */
+  layoutMode?: "flow" | "exact" | "word_com" | "exact_image";
 }
 export interface Pkcs11CertificatesRequest {
   libraryPath?: string;

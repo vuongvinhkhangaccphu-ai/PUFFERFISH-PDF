@@ -4604,6 +4604,18 @@ includeTableOfContents = "Include table of contents"
 optimizeForEbookPdf = "Optimize for ebook readers"
 optimizeForEbookPdfDesc = "Optimize the PDF for eBook reading (smaller file size, better rendering on eInk devices)"
 
+[convert.wordOptions]
+layoutMode = "Word layout mode"
+layoutModeDesc = "Choose how pages are reconstructed when converting PDF to DOCX to prevent line/page jumps."
+modeExact = "Exact Layout — Prevent page jumps (Recommended)"
+modeWordCom = "Local Microsoft Word Engine (Windows)"
+modeFlow = "Standard Flow (Fast)"
+modeExactImage = "100% Pixel-Locked (Page images)"
+hintExact = "Preserves exact 1:1 page dimensions, table lines, graphics, and math formulas on the background layer with editable text frames placed at original coordinates."
+hintWordCom = "Uses locally installed Microsoft Word on Windows (100% offline) for smooth reflowable paragraphs with strong layout fidelity."
+hintFlow = "Fast standard paragraph conversion; best for simple text-heavy documents."
+hintExactImage = "Locks each PDF page as a crisp 220 DPI full-page image inside Word with zero visual drift (text not directly editable)."
+
 [convert.epubOptions]
 detectChapters = "Detect chapters"
 detectChaptersDesc = "Detect headings that look like chapters and insert EPUB page breaks"

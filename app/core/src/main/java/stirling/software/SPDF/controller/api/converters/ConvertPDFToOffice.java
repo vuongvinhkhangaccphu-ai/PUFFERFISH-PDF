@@ -8,6 +8,7 @@ import java.util.Set;
 
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -18,12 +19,11 @@ import org.springframework.web.server.ResponseStatusException;
 
 import io.swagger.v3.oas.annotations.Operation;
 
-import lombok.RequiredArgsConstructor;
-
 import stirling.software.SPDF.config.EndpointConfiguration;
 import stirling.software.SPDF.model.api.converters.PdfToPresentationRequest;
 import stirling.software.SPDF.model.api.converters.PdfToTextOrRTFRequest;
 import stirling.software.SPDF.model.api.converters.PdfToWordRequest;
+import stirling.software.SPDF.service.ExactLayoutDocxService;
 import stirling.software.SPDF.service.OfficeConversionService;
 import stirling.software.common.annotations.AutoJobPostMapping;
 import stirling.software.common.annotations.api.ConvertApi;
@@ -42,13 +42,40 @@ import stirling.software.common.util.TempFileManager;
 import stirling.software.common.util.WebResponseUtils;
 
 @ConvertApi
-@RequiredArgsConstructor
 public class ConvertPDFToOffice {
 
     private final CustomPDFDocumentFactory pdfDocumentFactory;
     private final TempFileManager tempFileManager;
     private final OfficeConversionService officeConversionService;
+    private final ExactLayoutDocxService exactLayoutDocxService;
     private final EndpointConfiguration endpointConfiguration;
+
+    @Autowired
+    public ConvertPDFToOffice(
+            CustomPDFDocumentFactory pdfDocumentFactory,
+            TempFileManager tempFileManager,
+            OfficeConversionService officeConversionService,
+            ExactLayoutDocxService exactLayoutDocxService,
+            EndpointConfiguration endpointConfiguration) {
+        this.pdfDocumentFactory = pdfDocumentFactory;
+        this.tempFileManager = tempFileManager;
+        this.officeConversionService = officeConversionService;
+        this.exactLayoutDocxService = exactLayoutDocxService;
+        this.endpointConfiguration = endpointConfiguration;
+    }
+
+    public ConvertPDFToOffice(
+            CustomPDFDocumentFactory pdfDocumentFactory,
+            TempFileManager tempFileManager,
+            OfficeConversionService officeConversionService,
+            EndpointConfiguration endpointConfiguration) {
+        this(
+                pdfDocumentFactory,
+                tempFileManager,
+                officeConversionService,
+                new ExactLayoutDocxService(),
+                endpointConfiguration);
+    }
 
     @AutoJobPostMapping(
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
@@ -126,8 +153,62 @@ public class ConvertPDFToOffice {
                     "error.docOutputUnsupported",
                     "PDF to .doc is no longer supported; use docx or odt");
         }
+        String layoutMode =
+                request.getLayoutMode() == null
+                        ? "flow"
+                        : request.getLayoutMode().trim().toLowerCase(java.util.Locale.ROOT);
+        if ("docx".equalsIgnoreCase(outputFormat)
+                && !"flow".equals(layoutMode)
+                && !layoutMode.isEmpty()) {
+            return convertDocxWithLayoutMode(inputFile, layoutMode);
+        }
         return convert(
                 inputFile, outputFormat, Set.of("docx", "odt"), MediaType.APPLICATION_OCTET_STREAM);
+    }
+
+    private ResponseEntity<Resource> convertDocxWithLayoutMode(
+            MultipartFile input, String layoutMode) throws IOException {
+        boolean pdf = MediaType.APPLICATION_PDF_VALUE.equals(input.getContentType());
+        if (!pdf) {
+            return ResponseEntity.badRequest().build();
+        }
+        TempFile out = tempFileManager.createManagedTempFile(".docx");
+        try {
+            switch (layoutMode) {
+                case "exact" -> {
+                    try (PDDocument document = pdfDocumentFactory.load(input)) {
+                        exactLayoutDocxService.convertExact(document, out.getPath(), false);
+                    }
+                }
+                case "exact_image" -> {
+                    try (PDDocument document = pdfDocumentFactory.load(input)) {
+                        exactLayoutDocxService.convertExact(document, out.getPath(), true);
+                    }
+                }
+                case "word_com" -> {
+                    try (TempFile srcPdf = tempFileManager.createManagedTempFile(".pdf")) {
+                        input.transferTo(srcPdf.getPath());
+                        exactLayoutDocxService.convertWithWindowsWord(
+                                srcPdf.getPath(), out.getPath());
+                    }
+                }
+                default -> {
+                    try (PDDocument document = pdfDocumentFactory.load(input)) {
+                        officeConversionService.convert(
+                                document,
+                                out.getPath(),
+                                "docx",
+                                officeConversionService.settings());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            out.close();
+            throw e;
+        }
+        String fileName = GeneralUtils.generateFilename(input.getOriginalFilename(), ".docx");
+        return WebResponseUtils.fileToWebResponse(
+                out, fileName, MediaType.APPLICATION_OCTET_STREAM);
     }
 
     @AutoJobPostMapping(

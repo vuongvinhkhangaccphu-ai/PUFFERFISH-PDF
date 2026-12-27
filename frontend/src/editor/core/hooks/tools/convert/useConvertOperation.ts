@@ -87,6 +87,7 @@ export const buildConvertFormData = (
     cbzOutputOptions,
     ebookOptions,
     epubOptions,
+    wordOptions,
   } = requestParameters;
 
   selectedFiles.forEach((file) => {
@@ -100,6 +101,9 @@ export const buildConvertFormData = (
     formData.append("singleOrMultiple", imageOptions.singleOrMultiple);
   } else if (fromExtension === "pdf" && ["docx", "odt"].includes(toExtension)) {
     formData.append("outputFormat", toExtension);
+    if (toExtension === "docx") {
+      formData.append("layoutMode", wordOptions?.layoutMode ?? "exact");
+    }
   } else if (fromExtension === "pdf" && ["pptx", "odp"].includes(toExtension)) {
     formData.append("outputFormat", toExtension);
   } else if (fromExtension === "pdf" && ["txt", "rtf"].includes(toExtension)) {
@@ -537,6 +541,19 @@ const CONVERT_OPTION_READERS: ConvertOptionReaders = {
       optimizeForEbook: asFlag(body.optimizeForEbook),
     },
   }),
+  "/api/v1/convert/pdf/word": (body) => {
+    const raw = body.layoutMode;
+    const layoutMode =
+      raw === "exact" ||
+      raw === "word_com" ||
+      raw === "flow" ||
+      raw === "exact_image"
+        ? raw
+        : (defaultParameters.wordOptions?.layoutMode ?? "exact");
+    return {
+      wordOptions: { layoutMode },
+    };
+  },
   "/api/v1/convert/pdf/epub": (body) => {
     const fallback = defaultParameters.epubOptions;
     return {

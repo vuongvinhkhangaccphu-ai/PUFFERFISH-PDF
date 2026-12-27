@@ -27,6 +27,7 @@ import ConvertToCbrSettings from "@editor/components/tools/convert/ConvertToCbrS
 import ConvertFromEbookSettings from "@editor/components/tools/convert/ConvertFromEbookSettings";
 import ConvertFromSvgSettings from "@editor/components/tools/convert/ConvertFromSvgSettings";
 import ConvertToEpubSettings from "@editor/components/tools/convert/ConvertToEpubSettings";
+import ConvertToWordSettings from "@editor/components/tools/convert/ConvertToWordSettings";
 import { ConvertParameters } from "@editor/hooks/tools/convert/useConvertParameters";
 import {
   FROM_FORMAT_OPTIONS,
@@ -484,6 +485,16 @@ const ConvertSettings = ({
               disabled={disabled}
             />
           </>
+        )}
+
+      {/* PDF to DOCX layout preservation options */}
+      {parameters.fromExtension === "pdf" &&
+        parameters.toExtension === "docx" && (
+          <ConvertToWordSettings
+            parameters={parameters}
+            onParameterChange={onParameterChange}
+            disabled={disabled}
+          />
         )}
 
       {/* PDF to EPUB/AZW3 options */}

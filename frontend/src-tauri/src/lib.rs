@@ -192,6 +192,8 @@ pub fn run() {
         });
       }
 
+      commands::mcp_bridge::start_mcp_bridge(app.handle().clone());
+
       let app_handle = app.handle().clone();
 
       tauri::async_runtime::spawn(async move {
@@ -258,6 +260,7 @@ pub fn run() {
       match event {
         RunEvent::ExitRequested { .. } => {
           add_log("[app] Shutting down".to_string());
+          commands::mcp_bridge::remove_runtime_bridge();
           cleanup_backend();
           // Use Tauri's built-in cleanup
           app_handle.cleanup_before_exit();

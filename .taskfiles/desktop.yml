@@ -104,8 +104,27 @@ tasks:
     desc: "Run linting"
     cmds:
       - task: lint:app
+      - task: lint:mcp
       - task: lint:provisioner
       - task: lint:thumbnail-handler
+
+  mcp:build:
+    desc: "Build PufferFish PDF MCP server binary (release)"
+    dir: src-tauri/mcp
+    cmds:
+      - cargo build --release
+
+  mcp:test:
+    desc: "Run PufferFish PDF MCP server unit tests"
+    dir: src-tauri/mcp
+    cmds:
+      - cargo test
+
+  lint:mcp:
+    desc: "Lint the PufferFish PDF MCP server crate"
+    dir: src-tauri/mcp
+    cmds:
+      - cargo clippy --all-targets -- -D warnings
 
   lint:app:
     desc: "Lint the Tauri app crate"
@@ -136,6 +155,7 @@ tasks:
     dir: src-tauri
     cmds:
       - cargo fmt
+      - cargo fmt --manifest-path mcp/Cargo.toml
       - cargo fmt --manifest-path provisioner/Cargo.toml
       - cargo fmt --manifest-path thumbnail-handler/Cargo.toml
 
@@ -144,6 +164,7 @@ tasks:
     dir: src-tauri
     cmds:
       - cargo fmt -- --check
+      - cargo fmt --manifest-path mcp/Cargo.toml -- --check
       - cargo fmt --manifest-path provisioner/Cargo.toml -- --check
       - cargo fmt --manifest-path thumbnail-handler/Cargo.toml -- --check
 

@@ -11,7 +11,8 @@ PufferFish PDF gồm 3 lớp chính:
 1. **Lớp vỏ Desktop (Rust / Tauri)** — `frontend/src-tauri/`
    - Đóng gói ứng dụng Windows (`PufferFish-PDF.exe`, bộ cài NSIS `PufferFish PDF_1.0.0_x64-setup.exe`).
    - Tự khởi chạy động cơ xử lý PDF cục bộ (`libs/pufferfish-pdf-engine-1.0.0.jar`) bằng JRE 25 nhúng sẵn (`runtime/jre/`) với UTF-8 (`-Dfile.encoding=UTF-8`, `-Dstdout.encoding=UTF-8`, `-Dstderr.encoding=UTF-8`).
-   - Dữ liệu & log ứng dụng lưu tại `%APPDATA%\PufferFish-PDF`.
+   - Dữ liệu & log ứng dụng lưu tại `%APPDATA%\PufferFish-PDF` (bao gồm `runtime-bridge.json` để đồng bộ với MCP Server).
+   - **MCP Server (`frontend/src-tauri/mcp/`):** Crate Rust `pufferfish-pdf-mcp` cung cấp 19 tool PDF qua stdio JSON-RPC 2.0, nối vào app đang mở (hoặc tự chạy engine cục bộ ở chế độ ẩn) và hỗ trợ mở live file kết quả trong cửa sổ Desktop.
 
 2. **Lớp Giao diện (React + TypeScript + Vite + Mantine)** — `frontend/src/editor/`
    - **Quy tắc import bắt buộc:** Luôn dùng alias `@editor/*` (hệ thống tự ưu tiên phân giải theo thứ tự `desktop/` → `cloud/` → `proprietary/` → `core/`). Chỉ dùng `@editor-core/*` hoặc `@editor-proprietary/*` khi cần bọc (wrap) trực tiếp component ở tầng dưới.
@@ -46,6 +47,8 @@ Chạy từ thư mục gốc dự án bằng `task`:
 - `task install` — Cài đặt toàn bộ dependencies cho frontend.
 - `task desktop:dev` — Khởi chạy ứng dụng PufferFish PDF ở chế độ phát triển.
 - `task desktop:build:dev:windows` — Đóng gói bộ cài đặt Windows `.exe` (NSIS).
+- `task desktop:mcp:build` — Biên dịch MCP Server (`pufferfish-pdf-mcp.exe`).
+- `task desktop:mcp:test` — Chạy unit test cho MCP Server.
 - `task frontend:check` — Chạy kiểm tra lint, typecheck và test cho frontend.
 - `task desktop:check` — Chạy Clippy và test Cargo cho Tauri Rust.
 - `task desktop:jlink:clean` — Dọn bộ JRE nhúng cũ khi đổi phiên bản JDK.

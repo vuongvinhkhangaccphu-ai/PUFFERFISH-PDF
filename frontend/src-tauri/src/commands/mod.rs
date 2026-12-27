@@ -7,6 +7,7 @@ pub mod file_lock;
 pub mod files;
 pub mod fonts;
 pub mod local_proxy;
+pub mod mcp_bridge;
 pub mod platform;
 pub mod print;
 pub mod updater;

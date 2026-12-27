@@ -1,0 +1,21 @@
+[package]
+name = "pufferfish-pdf-mcp"
+version = "1.0.0"
+description = "Local MCP server for PufferFish PDF (100% offline)"
+authors = ["PufferFish"]
+edition = "2021"
+rust-version = "1.77.2"
+
+[lints.rust]
+warnings = "deny"
+
+[lints.clippy]
+all = "deny"
+
+[dependencies]
+ab_glyph = "0.2"
+image = { version = "0.25", default-features = false, features = ["png"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "multipart", "rustls-tls"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
